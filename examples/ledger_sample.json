@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.1",
+  "project_id": "crm-2026q2",
+  "aliases": ["CRM 项目", "客户 CRM 系统交付"],
+  "name": "客户 CRM 系统交付",
+  "created_at": "2026-05-20",
+  "updated_at": "2026-05-21",
+  "facts": {
+    "goal": "整合销售数据，6/30 上线，使核心业务可在新 CRM 上跑通签单到回款全流程",
+    "phase": "执行中（明显偏离计划）",
+    "decision_owner": {
+      "name": "产品 VP",
+      "role": "最终拍板人",
+      "last_seen": "2026-05-18",
+      "status": "active"
+    },
+    "hard_constraints": [
+      "6/30 必须上线（合同约束）",
+      "总预算 200 万",
+      "客户数据合规：不得迁移至外部环境"
+    ],
+    "success_criteria": [
+      "按期交付（≤ 6/30）",
+      "核心 3 个业务流程可由销售独立完成",
+      "上线后两周内严重缺陷数 ≤ 5 个"
+    ],
+    "stakeholders": [
+      {
+        "id": "S1",
+        "name": "产品 VP",
+        "role": "Sponsor / 最终拍板人",
+        "raci": "A",
+        "last_seen": "2026-05-18",
+        "status": "active"
+      },
+      {
+        "id": "S2",
+        "name": "销售总监",
+        "role": "业务负责人",
+        "raci": "C",
+        "last_seen": "2026-05-17",
+        "status": "active"
+      },
+      {
+        "id": "S3",
+        "name": "技术负责人",
+        "role": "交付负责人",
+        "raci": "R",
+        "last_seen": "2026-05-20",
+        "status": "active"
+      },
+      {
+        "id": "S4",
+        "name": "客户 IT 接口人",
+        "role": "外部对接",
+        "raci": "C",
+        "last_seen": "2026-05-15",
+        "status": "active"
+      }
+    ],
+    "references": [
+      {
+        "id": "REF-001",
+        "type": "proposal",
+        "path": "~/files/pm-agent/crm-2026q2/refs/CRM立项书_v3.pdf",
+        "summary": "立项书 v3：目标为 6/30 上线，覆盖签单 / 合同 / 回款三段流程；硬约束为合同上线日与预算 200 万；范围明确不含数据中台改造。客户方明确不接受任何数据外发；交付节奏为 5 月主开发，6 月上中旬集成测试，下旬验收。开放问题包括：营销侧是否纳入本期范围、客户侧 SSO 接入是否由我方负责。",
+        "added_at": "2026-05-20",
+        "last_referenced_at": "2026-05-21"
+      }
+    ]
+  },
+  "intake_snapshot": {
+    "required_5": {
+      "project_summary": "为 X 客户交付一套 CRM 系统，整合销售数据并替代现有手工台账",
+      "phase": "执行中（明显偏离计划）",
+      "goal": "6/30 上线并跑通签单 / 合同 / 回款三段流程",
+      "current_pain": "需求频繁变化，最近 3 周加了 4 个需求，节奏已掉 2 周",
+      "decision_owner": "产品 VP（最近 2 周仅出现一次）"
+    },
+    "followups": {
+      "requirement_change": "最近 3 周邮件 / 群里新增 4 条需求，无书面变更流程",
+      "danger_signals": [
+        "里程碑被推迟",
+        "决策无人拍板",
+        "群消息越来越多但产出不变"
+      ],
+      "blocked_decisions": "是否砍 20% 范围保住上线日"
+    }
+  },
+  "risks": [
+    {
+      "id": "R1",
+      "desc": "需求频繁变更导致交付节奏失控（已掉 2 周）",
+      "level": "high",
+      "status": "open",
+      "parent_id": null,
+      "derived_from": null
+    },
+    {
+      "id": "R2",
+      "desc": "测试资源未到位，目前由开发自测",
+      "level": "medium",
+      "status": "new",
+      "parent_id": null,
+      "derived_from": null
+    },
+    {
+      "id": "R3",
+      "desc": "决策人近 2 周仅出现一次，重大决策悬空",
+      "level": "high",
+      "status": "open",
+      "parent_id": null,
+      "derived_from": null
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "title": "约客户 + 决策人开一次范围基线对齐会",
+      "owner_type": "项目经理",
+      "due": "2026-05-27",
+      "status": "accepted",
+      "category": "stop_bleed",
+      "priority": "P0",
+      "parent_id": null,
+      "derived_from": "R1"
+    },
+    {
+      "id": "A2",
+      "title": "冻结需求至 6/10，新增需求一律走变更影响分析",
+      "owner_type": "产品负责人",
+      "due": "2026-05-24",
+      "status": "proposed",
+      "category": "stop_bleed",
+      "priority": "P0",
+      "parent_id": null,
+      "derived_from": "R1"
+    },
+    {
+      "id": "A3",
+      "title": "出一份选项包：上线 / 砍 20% 范围 / 延期 2 周，三选一",
+      "owner_type": "项目经理",
+      "due": "2026-05-26",
+      "status": "in_progress",
+      "category": "recover",
+      "priority": "P0",
+      "parent_id": null,
+      "derived_from": "R1"
+    },
+    {
+      "id": "A4",
+      "title": "补一名测试负责人，先按外协 2 周顶上",
+      "owner_type": "技术负责人",
+      "due": "2026-05-28",
+      "status": "proposed",
+      "category": "recover",
+      "priority": "P1",
+      "parent_id": null,
+      "derived_from": "R2"
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "AS1",
+      "statement": "客户愿意接受砍 20% 非核心范围以保上线日",
+      "status": "pending",
+      "parent_id": null,
+      "derived_from": "R1"
+    },
+    {
+      "id": "AS2",
+      "statement": "产品 VP 仍是有效拍板人，未被替换",
+      "status": "pending",
+      "parent_id": null,
+      "derived_from": "R3"
+    }
+  ],
+  "ops_history": [
+    {
+      "ts": "2026-05-20",
+      "op": "update_facts",
+      "target_ids": ["facts.goal", "facts.phase"],
+      "before": "首次建档",
+      "after": "已写入首轮问诊结果"
+    },
+    {
+      "ts": "2026-05-21",
+      "op": "batch_update",
+      "target_ids": ["A1", "A3"],
+      "before": "A1 proposed / A3 proposed",
+      "after": "A1 accepted / A3 in_progress"
+    }
+  ],
+  "history": [
+    {
+      "ts": "2026-05-20",
+      "summary": "首次诊断：定位为'范围失控 + 决策真空'；输出 4 条行动项",
+      "compare_block": {
+        "facts_changed": ["首次建档"],
+        "action_closure": "无",
+        "assumption_updates": ["AS1 待确认", "AS2 待确认"]
+      }
+    },
+    {
+      "ts": "2026-05-21",
+      "summary": "二次追踪：A1 已接受、A3 进行中；R3（决策真空）维持 high",
+      "compare_block": {
+        "facts_changed": ["decision_owner.last_seen 2026-05-18"],
+        "action_closure": "A1 accepted / A3 in_progress",
+        "assumption_updates": ["AS1 待确认", "AS2 待确认"]
+      }
+    }
+  ]
+}

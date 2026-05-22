@@ -1,0 +1,329 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://senior-pm-agent.local/schemas/project_ledger.schema.json",
+  "title": "Senior PM Agent — Project Ledger",
+  "description": "本地 JSON 档案 schema。用于跨会话保存项目状态、风险、行动项、假设、操作历史与诊断历史。轻量软上限 32KB；压缩后硬上限 64KB。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "name",
+    "created_at",
+    "updated_at",
+    "facts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "description": "档案 schema 版本号；当前 1.1。",
+      "const": "1.1"
+    },
+    "project_id": {
+      "type": "string",
+      "description": "URL-safe 项目唯一 ID（建议小写英文 / 数字 / 短横线）。",
+      "pattern": "^[a-zA-Z0-9_-]+$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "aliases": {
+      "type": "array",
+      "description": "项目的中文别名 / 日常说法，便于用户用任意叫法定位档案。",
+      "items": { "type": "string" },
+      "maxItems": 8
+    },
+    "name": {
+      "type": "string",
+      "description": "项目显示名（人读）。",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "created_at": {
+      "type": "string",
+      "description": "首次建档日期（ISO 8601 日期或日期时间）。",
+      "format": "date"
+    },
+    "updated_at": {
+      "type": "string",
+      "description": "最近一次回写时间。",
+      "format": "date"
+    },
+
+    "facts": {
+      "type": "object",
+      "description": "项目客观事实块。诊断时优先读这里。",
+      "required": ["goal", "phase", "decision_owner", "stakeholders"],
+      "additionalProperties": false,
+      "properties": {
+        "goal": {
+          "type": "string",
+          "description": "项目真实目标（一句话；不是愿景，是本期要达成的事）。"
+        },
+        "phase": {
+          "type": "string",
+          "description": "当前阶段，如：立项前 / 启动 / 执行中 / 执行中（明显偏离计划） / 收尾 / closed。"
+        },
+        "decision_owner": {
+          "type": "object",
+          "description": "最终拍板人（结构化）。",
+          "required": ["name", "role", "status"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string" },
+            "role": { "type": "string" },
+            "last_seen": { "type": "string", "format": "date" },
+            "status": {
+              "type": "string",
+              "enum": ["active", "left", "replaced"]
+            }
+          }
+        },
+        "hard_constraints": {
+          "type": "array",
+          "description": "硬约束（不可让步项），如上线日期、预算、合规要求等。",
+          "items": { "type": "string" },
+          "maxItems": 10
+        },
+        "success_criteria": {
+          "type": "array",
+          "description": "可观察的成功标准。",
+          "items": { "type": "string" },
+          "maxItems": 10
+        },
+        "stakeholders": {
+          "type": "array",
+          "description": "结构化干系人列表，含 RACI、最近接触日期与状态。",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "role", "raci", "status"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "role": { "type": "string" },
+              "raci": {
+                "type": "string",
+                "enum": ["R", "A", "C", "I"],
+                "description": "Responsible / Accountable / Consulted / Informed"
+              },
+              "last_seen": { "type": "string", "format": "date" },
+              "status": {
+                "type": "string",
+                "enum": ["active", "left", "replaced"]
+              }
+            }
+          },
+          "maxItems": 20
+        },
+        "references": {
+          "type": "array",
+          "description": "对项目背景大附件（PDF / 立项书 / 会议纪要等）的外部引用。原文件不入档案，仅在此登记路径与摘要。",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "path", "summary", "added_at"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "引用 ID，如 REF-001。"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "proposal",
+                  "prd",
+                  "meeting_notes",
+                  "retro",
+                  "contract",
+                  "other"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "description": "本地文件路径，建议在 ~/files/pm-agent/<project_id>/refs/ 下。"
+              },
+              "summary": {
+                "type": "string",
+                "description": "≤ 800 字结构化摘要：背景 / 目标 / 范围 / 约束 / 关键里程碑 / 当前阶段 / 未决事项。",
+                "maxLength": 1200
+              },
+              "added_at": { "type": "string", "format": "date" },
+              "last_referenced_at": { "type": "string", "format": "date" }
+            }
+          },
+          "maxItems": 20
+        }
+      }
+    },
+
+    "intake_snapshot": {
+      "type": "object",
+      "description": "问诊表快照：必答 5 题 + 追问 10 题（追问按需触发，可缺省）。",
+      "additionalProperties": false,
+      "properties": {
+        "required_5": {
+          "type": "object",
+          "description": "必答 5 题。",
+          "additionalProperties": false,
+          "properties": {
+            "project_summary": { "type": "string" },
+            "phase": { "type": "string" },
+            "goal": { "type": "string" },
+            "current_pain": { "type": "string" },
+            "decision_owner": { "type": "string" }
+          }
+        },
+        "followups": {
+          "type": "object",
+          "description": "追问 10 题（按区块组织，缺省即未触发）。",
+          "additionalProperties": true
+        }
+      }
+    },
+
+    "risks": {
+      "type": "array",
+      "description": "风险列表。最多 12 条，超出优先清理 closed。",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["id", "desc", "level", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "desc": { "type": "string" },
+          "level": { "type": "string", "enum": ["high", "medium", "low"] },
+          "status": {
+            "type": "string",
+            "enum": ["new", "open", "mitigating", "closed", "issue"]
+          },
+          "parent_id": { "type": ["string", "null"] },
+          "derived_from": { "type": ["string", "null"] }
+        }
+      }
+    },
+
+    "actions": {
+      "type": "array",
+      "description": "行动项列表。最多 20 条，超出归档已 done / abandoned / expired 的旧条目。",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "owner_type": { "type": "string" },
+          "due": { "type": "string", "format": "date" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "accepted",
+              "in_progress",
+              "done",
+              "expired",
+              "abandoned"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": ["stop_bleed", "recover", "optimize"]
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["P0", "P1", "P2"]
+          },
+          "parent_id": { "type": ["string", "null"] },
+          "derived_from": { "type": ["string", "null"] }
+        }
+      }
+    },
+
+    "assumptions": {
+      "type": "array",
+      "description": "假设列表（含未知 / 不确定项）。最多 12 条。",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["id", "statement", "status"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "statement": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "confirmed", "refuted"]
+          },
+          "parent_id": { "type": ["string", "null"] },
+          "derived_from": { "type": ["string", "null"] }
+        }
+      }
+    },
+
+    "ops_history": {
+      "type": "array",
+      "description": "操作历史，仅保留支持撤销所需的最近操作（最多 5 条）。",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["ts", "op", "target_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "ts": { "type": "string", "format": "date" },
+          "op": {
+            "type": "string",
+            "enum": [
+              "close_action",
+              "reopen_action",
+              "abandon_action",
+              "batch_update",
+              "update_facts"
+            ]
+          },
+          "target_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "before": { "type": "string" },
+          "after": { "type": "string" }
+        }
+      }
+    },
+
+    "history": {
+      "type": "array",
+      "description": "诊断历史（FIFO，最多 30 条），每条对应一轮诊断的简要摘要与对比块。",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "required": ["ts", "summary"],
+        "additionalProperties": false,
+        "properties": {
+          "ts": { "type": "string", "format": "date" },
+          "summary": {
+            "type": "string",
+            "description": "本轮诊断的一句话摘要，≤ 100 字。",
+            "maxLength": 200
+          },
+          "compare_block": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "facts_changed": {
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "action_closure": { "type": "string" },
+              "assumption_updates": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
